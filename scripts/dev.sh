@@ -21,7 +21,7 @@ cleanup() {
   else
     echo "Using cached odds. Run REFRESH_ODDS=1 npm run dev to fetch fresh odds."
   fi
-  exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+  exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --http h11 --loop asyncio --ws none
 ) &
 backend_pid=$!
 trap cleanup EXIT INT TERM
@@ -29,7 +29,7 @@ trap cleanup EXIT INT TERM
 attempt=0
 until curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; do
   attempt=$((attempt + 1))
-  if [ "$attempt" -ge 40 ]; then
+  if [ "$attempt" -ge 240 ]; then
     echo "Backend did not start on http://localhost:8000." >&2
     exit 1
   fi
